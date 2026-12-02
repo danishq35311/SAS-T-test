@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_q2_regression_cooksd",
+  "source_file": "Q2.sas",
+  "source_blob_sha": "42520d7d67f5785ca12c4398507618b42c0d3074",
+  "source_commit": "8f455eaa8a9f3faa5aaa3d4e12272092b43fe40a",
+  "notes": "Question 2 first half: Q1 data step and GLMMOD design matrix so main_with_indicators exists, then their Q2 PROC REG, Cook's D output, influential-point listing and PROC CONTENTS. Mock 40-row work.videogames stands in for the SAS7BDAT."
+}

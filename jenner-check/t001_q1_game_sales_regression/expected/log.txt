@@ -1,0 +1,156 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* stand-in for the author's videogamesales_main.sas7bdat (same column names) */
+5          data work.videogames;
+6          length genre $ 12 rating $ 4 platform $ 5;
+7          input genre rating year_of_release platform global_sales critic_score critic_count user_score user_count;
+8          datalines;
+49         ;
+50         run;
+NOTE: DATA WORK.VIDEOGAMES
+
+NOTE: Processing inline DATALINES (40 lines)
+
+NOTE: The data set WORK.VIDEOGAMES has 40 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+51         /*
+52         Question 1
+53         */
+54         data game;
+55         set work.videogames;
+56         log_global_sales = log(global_sales);
+57         log_critic_count = log(critic_count);
+58         log_user_count = log(user_count);
+59         log_critic_score = log(critic_score);
+60         log_user_score = log(user_score);
+61
+62         /*Getting the baseline model, along with vif, cookd & studentized residuals*/
+63         proc reg  data = game;
+NOTE: DATA WORK.GAME
+
+
+NOTE: There were 40 observations read from the data set WORK.VIDEOGAMES.
+NOTE: The data set WORK.GAME has 40 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+64         model global_sales = critic_score critic_count user_score user_count / vif collinoint;
+65         title 'Global Sales ~ Reviews';
+66         run;
+67
+68         proc glmmod data = game outdesign = work.main_with_indicators noprint;
+NOTE: PROC REG data=WORK.GAME
+
+NOTE: PROC REG: processed 1 job(s) in batch
+69         class genre rating year_of_release platform;
+70         model global_sales = critic_score critic_count user_score user_count genre rating year_of_release platform log_critic_count log_user_count log_critic_score log_user_score log_global_sales / noint;
+71         run;
+NOTE: PROC GLMMOD data=WORK.GAME
+
+72
+73         proc contents data=work.main_with_indicators;
+74         run;
+NOTE: PROC CONTENTS data=WORK.MAIN_WITH_INDICATORS
+
+75
+76         proc reg data = work.main_with_indicators;
+77         model global_sales = col1-col42 / vif collinoint;
+78         output out = work.regdata cookd = cookd student = sresiduals;
+79         run;
+80         /*better than model with only critic_score, critic_count, user_score & user_count*/
+81
+82         /*Checking the observations that could be influential*/
+83         proc print data = work.regdata;
+NOTE: PROC REG data=WORK.MAIN_WITH_INDICATORS
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: Model is not full rank for model MODEL1. Estimates for the following parameters are set to 0 and their degrees of freedom reported as 0:
+NOTE:   Col16 = Intercept - col5 - col6 - col7 - col8 - col9 - col10 - col11 - col12 - col13 - col14 - col15
+NOTE:   Col22 = Intercept - col17 - col18 - col19 - col20 - col21
+NOTE:   Col34 = Intercept - col23 - col24 - col25 - col26 - col27 - col28 - col29 - col30 - col31 - col32 - col33
+NOTE:   Col42 = Intercept - col35 - col36 - col37 - col38 - col39 - col40 - col41
+NOTE: Output dataset WORK.REGDATA written.
+84         var _ALL_;
+85         where cookd > 4/4413;
+86         run;
+NOTE: PROC PRINT data=WORK.REGDATA
+
+NOTE: PROC PRINT completed: 34 observations printed, 50 variables
+
+NOTE: There were 34 observations read from the data set WORK.REGDATA.
+      WHERE cookd>(4/4413);
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+87         /*Around 74 observations that are greater than the threshold*/
+88
+89         proc reg data = work.regdata;
+90         model global_sales = col1-col42;
+91         where cookd < 4/4413;
+92         run;
+93         /*R-squared has increased to 37%, but the residuals are still not normally distributed.
+94         Logging the response variable to see if there's an improvement.*/
+95
+NOTE: PROC REG data=WORK.REGDATA
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: Model is not full rank for model MODEL1. Estimates for the following parameters are set to 0 and their degrees of freedom reported as 0:
+NOTE:   Col6 = 0
+NOTE:   Col7 = 2.582992279 * Intercept - 0.002204938275 * col1 + 0.005723171719 * col2 - 0.3205145091 * col3 - 0.0003610080553 * col4 - 0.1291651092 * col5
+NOTE:   Col8 = 0
+NOTE:   Col9 = 0
+NOTE:   Col10 = -0.4258750837 * Intercept + 0.005365293089 * col1 - 0.0005050831435 * col2 + 0.002751159687 * col3 + 0.001098914354 * col4 - 0.441695604 * col5
+NOTE:   Col11 = 0
+NOTE:   Col12 = 0
+NOTE:   Col13 = 0
+NOTE:   Col14 = -1.398340867 * Intercept + 0.02092959544 * col1 + 0.00820582369 * col2 + 0.01696118051 * col3 - 0.0006795258088 * col4 - 0.6935568296 * col5
+NOTE:   Col15 = 0.2412236715 * Intercept - 0.02408995025 * col1 - 0.01342391227 * col2 + 0.3008021689 * col3 - 5.838048967e-05 * col4 + 0.2644175427 * col5
+NOTE:   Col16 = 0
+NOTE:   Col17 = -1.839228578 * Intercept + 0.03816577039 * col1 - 0.001271123886 * col2 - 0.04300407436 * col3 - 0.001385028885 * col4 + 0.4120416877 * col5
+NOTE:   Col18 = 1.839228578 * Intercept - 0.03816577039 * col1 + 0.001271123886 * col2 + 0.04300407436 * col3 + 0.001385028885 * col4 + 0.5879583123 * col5
+NOTE:   Col19 = 2.582992279 * Intercept - 0.002204938275 * col1 + 0.005723171719 * col2 - 0.3205145091 * col3 - 0.0003610080553 * col4 - 0.1291651092 * col5
+NOTE:   Col20 = 0
+NOTE:   Col21 = -1.582992279 * Intercept + 0.002204938275 * col1 - 0.005723171719 * col2 + 0.3205145091 * col3 + 0.0003610080553 * col4 - 0.8708348908 * col5
+NOTE:   Col22 = 0
+NOTE:   Col23 = 4.422220857 * Intercept - 0.04037070867 * col1 + 0.006994295605 * col2 - 0.2775104347 * col3 + 0.001024020829 * col4 + 0.4587932031 * col5
+NOTE:   Col24 = 0
+NOTE:   Col25 = 0
+NOTE:   Col26 = 0
+NOTE:   Col27 = 0
+NOTE:   Col28 = -0.4258750837 * Intercept + 0.005365293089 * col1 - 0.0005050831435 * col2 + 0.002751159687 * col3 + 0.001098914354 * col4 - 0.441695604 * col5
+NOTE:   Col29 = 0
+NOTE:   Col30 = 0
+NOTE:   Col31 = 0
+NOTE:   Col32 = -1.398340867 * Intercept + 0.02092959544 * col1 + 0.00820582369 * col2 + 0.01696118051 * col3 - 0.0006795258088 * col4 - 0.6935568296 * col5
+NOTE:   Col33 = 0.2412236715 * Intercept - 0.02408995025 * col1 - 0.01342391227 * col2 + 0.3008021689 * col3 - 5.838048967e-05 * col4 + 0.2644175427 * col5
+NOTE:   Col34 = -1.839228578 * Intercept + 0.03816577039 * col1 - 0.001271123886 * col2 - 0.04300407436 * col3 - 0.001385028885 * col4 + 0.4120416877 * col5
+NOTE:   Col35 = -1.157117195 * Intercept - 0.003160354814 * col1 - 0.005218088576 * col2 + 0.3177633494 * col3 - 0.0007379062985 * col4 - 0.4291392869 * col5
+NOTE:   Col36 = 0
+NOTE:   Col37 = 0
+NOTE:   Col38 = 4.422220857 * Intercept - 0.04037070867 * col1 + 0.006994295605 * col2 - 0.2775104347 * col3 + 0.001024020829 * col4 + 0.4587932031 * col5
+NOTE:   Col39 = -2.265103662 * Intercept + 0.04353106348 * col1 - 0.001776207029 * col2 - 0.04025291467 * col3 - 0.0002861145309 * col4 - 0.02965391626 * col5
+NOTE:   Col40 = 0
+NOTE:   Col41 = 0
+NOTE:   Col42 = 0
+NOTE: ODS plot written: ./ods_output/reg_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics1.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals1.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals2.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals3.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals4.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals5.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals6.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals7.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics2.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals8.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals21.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals31.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals41.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals51.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals61.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals71.svg

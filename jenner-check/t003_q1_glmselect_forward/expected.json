@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-02T11:16:33.489111Z",
+  "_captured_run_id": "r_889ee20c1a3041fda7c39736b26d9c35",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.GAME has 40 observations and 14 variables.",
+    "NOTE: PROC GLMSELECT data=WORK.GAME"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
