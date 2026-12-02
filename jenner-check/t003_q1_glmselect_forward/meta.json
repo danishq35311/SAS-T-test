@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_q1_glmselect_forward",
+  "source_file": "Q1.sas",
+  "source_blob_sha": "65f21311092b8b6a6e6f76de155529401edf5610",
+  "source_commit": "8f455eaa8a9f3faa5aaa3d4e12272092b43fe40a",
+  "notes": "Question 1 forward selection: the data step with the log transforms, then their PROC GLMSELECT unchanged. SAS7BDAT path swapped for a 40-row mock work.videogames built in the autoexec."
+}

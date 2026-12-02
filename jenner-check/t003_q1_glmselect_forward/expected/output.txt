@@ -1,0 +1,90 @@
+                                                   The Jenner System             11:16 Wednesday, December 2, 2026     1
+
+                                                The GLMSELECT Procedure
+
+
+                                                   Model Information                 
+
+                                   Data Set                        WORK.GAME         
+                                   Dependent Variable              log_global_sales  
+                                   Selection Method                Forward           
+                                   Select Criterion                Significance Level
+                                   Stop Criterion                  Significance Level
+                                   Entry Significance Level (SLE)  0.15              
+                                   Effect Hierarchy Enforced       None              
+
+                                         Number of Observations Read        40
+                                         Number of Observations Used        40
+
+                                                Class Level Information                                                 
+
+Class              Levels            Values                                                                             
+---------------  --------  --------  -----------------------------------------------------------------------------------
+genre                  12     *      Action Adventure Fighting Misc Platform Puzzle Racing RolePlaying Shooter          
+                                     Simulation Sports Strategy                                                         
+rating                  6     *      AO E E10 M RP T                                                                    
+year_of_release        12     *      2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015                        
+platform                8     *      DS PC PS2 PS3 PSP Wii X360 XB                                                      
+
+                                             * Associated Parameters Split
+
+                                                       Dimensions               
+
+                                        Number of Effects                      9
+                                        Number of Effects after Splits        43
+                                        Number of Parameters                  43
+
+                                                                                    Forward Selection Summary                                                                                     
+
+    Step  Effect Entered        Number Effects In  Number Parms In  Model R-Square  Adjusted R-Square       AIC      AICC        BIC         CP        SBC     PRESS       ASE   F Value    Pr > F
+--------  --------------------  -----------------  ---------------  --------------  -----------------  --------  --------  ---------  ---------  ---------  --------  --------  --------  --------
+       0  Intercept                             1                1          0.0000             0.0000    1.2739    1.5982   -38.2283   -11.9086   -39.0373   14.4596    0.3436      0.00    1.0000
+       1  year_of_release_2013                  2                2          0.1503             0.1280   -3.2415   -2.5748  -41.3181*  -13.8305*  -41.8638*   12.3024    0.2920      6.72    0.0134
+       2  year_of_release_2012                  3                3          0.2130             0.1705   -4.3069   -3.1640   -40.4163   -13.4659   -41.2402  11.7553*    0.2704      2.95    0.0944
+       3  platform_PS2                          4                4          0.2696            0.2088*  -5.2944*  -3.5297*   -38.9178   -12.9437   -40.5389   11.9962    0.2510      2.79    0.1034
+
+                                              * Optimal Value of Criterion
+
+                           Selection stopped because the candidate for entry has SLE > 0.15.
+
+                                                      Stop Details                                    
+
+                  Candidate For  Effect         Candidate Significance            Compare Significance
+                  -------------  -------------  ----------------------  --------  --------------------
+                  Entry          platform_X360                  0.1630     >                    0.1500
+
+                                                    Selected Model                              
+
+                       The selected model is the model at the last step (Step 3).               
+                       Effects: Intercept year_of_release_2012 year_of_release_2013 platform_PS2
+
+                                                  Analysis of Variance                           
+
+                       Source                 DF  Sum of Squares  Mean Square   F Value    Pr > F
+                       ---------------  --------  --------------  -----------  --------  --------
+                       Model                   3         3.70628      1.23543      4.43    0.0095
+                       Error                  36        10.03942      0.27887                    
+                       Corrected Total        39        13.74570                                 
+
+                                               Root MSE          0.52808
+                                               Dependent Mean    0.92249
+                                               R-Square           0.2696
+                                               Adj R-Sq           0.2088
+                                               AIC              -5.29438
+                                               AICC             -3.52968
+                                               BIC             -38.91783
+                                               C(p)            -12.94370
+                                               PRESS            11.99625
+                                               SBC             -40.53887
+                                               ASE               0.25099
+
+                                                  Parameter Estimates                             
+
+                     Parameter                   DF   Estimate  Standard Error   t Value  Pr > |t|
+                     --------------------  --------  ---------  --------------  --------  --------
+                     Intercept                    1   0.973339        0.091928     10.59    <.0001
+                     year_of_release_2012         1  -0.602138        0.318447     -1.89    0.0667
+                     year_of_release_2013         1   1.368466        0.536026      2.55    0.0151
+                     platform_PS2                 1  -0.532075        0.318447     -1.67    0.1034
+
+

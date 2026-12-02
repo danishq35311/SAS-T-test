@@ -1,0 +1,78 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* stand-in for the author's videogamesales_main.sas7bdat (same column names) */
+5          data work.videogames;
+6          length genre $ 12 rating $ 4 platform $ 5;
+7          input genre rating year_of_release platform global_sales critic_score critic_count user_score user_count;
+8          datalines;
+49         ;
+50         run;
+NOTE: DATA WORK.VIDEOGAMES
+
+NOTE: Processing inline DATALINES (40 lines)
+
+NOTE: The data set WORK.VIDEOGAMES has 40 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+51         /*
+52         Question 1
+53         */
+54         data game;
+55         set work.videogames;
+56         log_global_sales = log(global_sales);
+57         log_critic_count = log(critic_count);
+58         log_user_count = log(user_count);
+59         log_critic_score = log(critic_score);
+60         log_user_score = log(user_score);
+61
+62         proc glmmod data = game outdesign = work.main_with_indicators noprint;
+NOTE: DATA WORK.GAME
+
+
+NOTE: There were 40 observations read from the data set WORK.VIDEOGAMES.
+NOTE: The data set WORK.GAME has 40 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+63         class genre rating year_of_release platform;
+64         model global_sales = critic_score critic_count user_score user_count genre rating year_of_release platform log_critic_count log_user_count log_critic_score log_user_score log_global_sales / noint;
+65         run;
+NOTE: PROC GLMMOD data=WORK.GAME
+
+66
+67         proc reg  data = work.main_with_indicators;
+68         model col47 = col6 col8-col10 col12-col19 col23-col27 col30 col32-col34 col36-col37 col40-col41 col43-col46;
+69         title 'Global Sales ~ Reviews';
+70         run;
+71
+72         proc reg data = work.main_with_indicators;
+NOTE: PROC REG data=WORK.MAIN_WITH_INDICATORS
+
+NOTE: PROC REG: processed 1 job(s) in batch
+73         model  col47 = col6 col8-col10 col12-col19 col23-col27 col30 col32-col34 col36-col37 col40-col41 col43-col46 / vif collinoint;
+74         output out = work.regdata2 cookd = cookd student = sresiduals;
+75         run;
+76         proc contents data=work.regdata2;
+NOTE: PROC REG data=WORK.MAIN_WITH_INDICATORS
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: Output dataset WORK.REGDATA2 written.
+77         run;
+NOTE: PROC CONTENTS data=WORK.REGDATA2
+
+78
+NOTE: ODS plot written: ./ods_output/reg_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals2.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals3.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals4.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals5.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics1.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals1.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals21.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals31.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals41.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals51.svg

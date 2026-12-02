@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_q1_game_sales_regression",
+  "source_file": "Q1.sas",
+  "source_blob_sha": "65f21311092b8b6a6e6f76de155529401edf5610",
+  "source_commit": "8f455eaa8a9f3faa5aaa3d4e12272092b43fe40a",
+  "notes": "Question 1 up to the trimmed Cook's D regression: baseline PROC REG, GLMMOD design matrix, PROC REG with Cook's D and studentized residuals, influential-point listing, refit. SAS7BDAT path swapped for a 40-row mock work.videogames (same columns) built in the autoexec; the PROC PRINT CONTENTS= line and the later steps are left out."
+}
